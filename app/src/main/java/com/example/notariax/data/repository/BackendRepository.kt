@@ -49,6 +49,6 @@ class BackendRepository(private val service: BackendApiService) {
     suspend fun crearFirma(request: FirmaRequest): Response<FirmaResponse> =
         service.crearFirma(request)
 
-    suspend fun obtenerFirmaPorTramite(tramiteId: Long): Response<List<FirmaResponse>> =
+    suspend fun obtenerFirmaPorTramite(tramiteId: Long): Response<FirmaResponse> =
         service.obtenerFirmaPorTramite(tramiteId)
 }
