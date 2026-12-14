@@ -6,9 +6,9 @@ import com.example.notariax.data.remote.dto.LoginRequest
 import com.example.notariax.data.remote.dto.RecuperarClaveRequest
 import com.example.notariax.data.remote.dto.TramiteRequest
 import com.example.notariax.data.remote.dto.TramiteResponse
-import com.example.notariax.data.remote.dto.XanoMessageResponse
 import com.example.notariax.data.remote.dto.UsuarioRequest
 import com.example.notariax.data.remote.dto.UsuarioResponse
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -16,6 +16,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface BackendApiService {
     @POST("usuarios/registro")
@@ -25,7 +26,7 @@ interface BackendApiService {
     suspend fun iniciarSesion(@Body request: LoginRequest): Response<UsuarioResponse>
 
     @POST("usuarios/recuperar")
-    suspend fun recuperarClave(@Body request: RecuperarClaveRequest): Response<XanoMessageResponse>
+    suspend fun recuperarClave(@Body request: RecuperarClaveRequest): Response<ResponseBody>
 
     @GET("usuarios/{rut}")
     suspend fun obtenerUsuario(@Path("rut") rut: String): Response<UsuarioResponse>
@@ -37,13 +38,13 @@ interface BackendApiService {
     ): Response<UsuarioResponse>
 
     @DELETE("usuarios/{rut}")
-    suspend fun eliminarUsuario(@Path("rut") rut: String): Response<XanoMessageResponse>
+    suspend fun eliminarUsuario(@Path("rut") rut: String): Response<ResponseBody>
 
     @POST("tramites")
     suspend fun crearTramite(@Body request: TramiteRequest): Response<TramiteResponse>
 
     @GET("tramites")
-    suspend fun listarTramites(): Response<List<TramiteResponse>>
+    suspend fun listarTramites(@Query("rut") rut: String): Response<List<TramiteResponse>>
 
     @GET("tramites/{id}")
     suspend fun obtenerTramite(@Path("id") id: Long): Response<TramiteResponse>
@@ -55,7 +56,7 @@ interface BackendApiService {
     ): Response<TramiteResponse>
 
     @DELETE("tramites/{id}")
-    suspend fun eliminarTramite(@Path("id") id: Long): Response<XanoMessageResponse>
+    suspend fun eliminarTramite(@Path("id") id: Long): Response<ResponseBody>
 
     @POST("firmas")
     suspend fun crearFirma(@Body request: FirmaRequest): Response<FirmaResponse>

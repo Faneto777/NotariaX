@@ -81,24 +81,21 @@ Para generar el reporte JaCoCo de esos dos ViewModels y verificar que cada paque
 
 El reporte HTML queda en `app/build/reports/jacoco/jacocoViewModelCoverageReport/html/index.html`. La tarea falla si Login o Registro baja del 80%.
 
-## 🔌 Backend Xano
+## 🔌 Backend Spring Boot
 
-La aplicación consume Xano con Retrofit y Gson. La URL base está configurada en `BackendRetrofitClient` como `https://x8ki-letl-twmt.n7.xano.io/api:7VNgQ7Kr/`; las rutas del servicio son relativas a esa URL. El manifest conserva el permiso de Internet y no necesita habilitar HTTP sin cifrar.
+La aplicación consume el microservicio `notariax-backend` con Retrofit y Gson. La URL base está configurada en `BackendRetrofitClient` como `http://10.0.2.2:8080/`, que apunta al `localhost` del computador desde el emulador Android. Para ejecutarlo, inicia el backend en el puerto `8080` antes de abrir la app.
 
-### Rutas confirmadas
+| Método | Endpoint | Uso en la app |
+|---|---|---|
+| POST | `/usuarios/registro` | Registro de usuario |
+| POST | `/usuarios/login` | Inicio de sesión por correo y contraseña |
+| POST | `/usuarios/recuperar` | Recuperación de contraseña (404 si el correo no existe) |
+| POST | `/tramites` | Creación de un trámite asociado al RUT de la sesión |
+| GET | `/tramites?rut={rut}` | Lista de trámites de la cuenta (pantalla Mis Trámites) |
+| POST | `/firmas` | Firma de un trámite con `tokenPin` |
 
-Los campos JSON usan camelCase, salvo `created_at`, y se corresponden con los DTOs de `data/remote/dto/BackendDtos.kt`.
+Los campos JSON usan camelCase y se corresponden con los DTOs de `data/remote/dto/BackendDtos.kt`. El backend responde con códigos HTTP reales (`201`, `401`, `404`, `409`), y la app los traduce a mensajes para el usuario.
 
-| Método | Ruta | Body o query | Respuesta |
-| --- | --- | --- | --- |
-| POST | `/usuarios/registro` | `rut`, `nombreCompleto`, `email`, `password` | Usuario con `id`, `created_at`, `rut`, `nombreCompleto`, `email` y `password` |
-| POST | `/usuarios/login` | `email`, `password` | Datos del usuario |
-| POST | `/usuarios/recuperar` | `email` | La app revisa también el cuerpo de respuesta |
-| GET | `/firmas-por-tramite` | Query `tramiteId` | Lista de firmas del trámite |
-
-Xano puede responder HTTP `200` incluso cuando una operación falla. En ese caso puede devolver `{"payload":"RUT ya registrado","statement":"Throw Error"}`. La app revisa `statement` y muestra `payload` como error antes de guardar la sesión o indicar éxito.
-
-El servicio Retrofit también declara las operaciones de perfil, trámites y firmas usadas por la app. La firma envía `tramiteId` y `firmado`; el PIN se valida localmente y no se envía al servicio.
 
 ## 📦 APK de release firmado
 

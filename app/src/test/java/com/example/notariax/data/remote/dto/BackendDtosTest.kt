@@ -2,34 +2,42 @@ package com.example.notariax.data.remote.dto
 
 import com.google.gson.Gson
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class BackendDtosTest {
     private val gson = Gson()
 
     @Test
-    fun xanoUserFieldsAreMappedFromJson() {
+    fun usuarioResponseMapsBackendJson() {
         val user = gson.fromJson(
-            """{"id":7,"created_at":1732114552,"rut":"12345678K","nombreCompleto":"Juan Perez","email":"juan@example.invalid","password":"test-password"}""",
+            """{"rut":"12345678K","nombreCompleto":"Juan Perez","email":"juan@example.invalid"}""",
             UsuarioResponse::class.java
         )
 
-        assertEquals(7L, user.id)
-        assertEquals(1732114552L, user.createdAt)
         assertEquals("12345678K", user.rut)
         assertEquals("Juan Perez", user.nombreCompleto)
         assertEquals("juan@example.invalid", user.email)
-        assertEquals("test-password", user.password)
     }
 
     @Test
-    fun xanoHttp200ErrorBodyIsRecognized() {
-        val response = gson.fromJson(
-            """{"payload":"RUT ya registrado","statement":"Throw Error"}""",
-            UsuarioResponse::class.java
+    fun tramiteResponseMapsBackendJson() {
+        val tramite = gson.fromJson(
+            """{"id":7,"rut":"12345678K","tipoTramite":"Poder","antecedentes":"Sin observaciones","documentoAdjunto":true,"estado":"PENDIENTE","fechaCreacion":"2026-12-14T10:00:00"}""",
+            TramiteResponse::class.java
         )
 
-        assertEquals("RUT ya registrado", response.errorMessage())
-        assertEquals("", response.rut)
+        assertEquals(7L, tramite.id)
+        assertEquals("12345678K", tramite.rut)
+        assertEquals("PENDIENTE", tramite.estado)
+        assertEquals(true, tramite.documentoAdjunto)
+    }
+
+    @Test
+    fun tramiteResponseWithoutFieldsKeepsNulls() {
+        val tramite = gson.fromJson("{}", TramiteResponse::class.java)
+
+        assertNull(tramite.id)
+        assertNull(tramite.estado)
     }
 }

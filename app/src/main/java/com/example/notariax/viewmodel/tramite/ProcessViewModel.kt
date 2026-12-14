@@ -7,10 +7,12 @@ import android.os.Environment
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.notariax.data.local.AppDatabase
 import com.example.notariax.data.local.PendingTramiteStore
 import com.example.notariax.data.remote.BackendRetrofitClient
 import com.example.notariax.data.remote.dto.TramiteRequest
 import com.example.notariax.data.repository.BackendRepository
+import com.example.notariax.data.repository.RoomUserRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,7 @@ class ProcessViewModel(application: Application) : AndroidViewModel(application)
 
     private val backendRepository = BackendRepository(BackendRetrofitClient.service)
     private val pendingTramiteStore = PendingTramiteStore(application)
+    private val userRepository = RoomUserRepository(AppDatabase.getDatabase(application).userDao())
 
     private val _tipoTramite = MutableStateFlow("")
     val tipoTramite: StateFlow<String> = _tipoTramite.asStateFlow()
@@ -101,12 +104,18 @@ class ProcessViewModel(application: Application) : AndroidViewModel(application)
 
         viewModelScope.launch {
             try {
+                val rut = userRepository.getLoggedUser()?.username
+                if (rut.isNullOrBlank()) {
+                    _errorEnvio.value = "Debes iniciar sesión para crear un trámite."
+                    return@launch
+                }
+
                 val response = backendRepository.crearTramite(
                     TramiteRequest(
+                        rut = rut,
                         tipoTramite = _tipoTramite.value.trim(),
                         antecedentes = _antecedentes.value.trim(),
-                        documentoAdjunto = _documentoAdjunto.value,
-                        estado = "PENDIENTE"
+                        documentoAdjunto = _documentoAdjunto.value
                     )
                 )
                 if (!response.isSuccessful) {
@@ -114,12 +123,7 @@ class ProcessViewModel(application: Application) : AndroidViewModel(application)
                     return@launch
                 }
 
-                val createdTramite = response.body()
-                createdTramite?.errorMessage()?.let { message ->
-                    _errorEnvio.value = message
-                    return@launch
-                }
-                val createdId = createdTramite?.id
+                val createdId = response.body()?.id
                 if (createdId == null) {
                     _errorEnvio.value = "El backend no devolvió el ID del trámite."
                     return@launch

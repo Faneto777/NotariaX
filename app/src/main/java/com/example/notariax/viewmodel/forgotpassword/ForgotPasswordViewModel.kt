@@ -51,11 +51,10 @@ class ForgotPasswordViewModel(private val backendRepository: BackendRepository) 
                     RecuperarClaveRequest(email = currentEmail)
                 )
                 if (!response.isSuccessful) {
-                    _errorMessage.value = "No se pudo procesar la solicitud. Código: ${response.code()}."
-                    return@launch
-                }
-                response.body()?.errorMessage()?.let { message ->
-                    _errorMessage.value = message
+                    _errorMessage.value = when (response.code()) {
+                        404 -> "No existe una cuenta asociada a ese correo."
+                        else -> "No se pudo procesar la solicitud. Código: ${response.code()}."
+                    }
                     return@launch
                 }
                 _emailSent.value = true

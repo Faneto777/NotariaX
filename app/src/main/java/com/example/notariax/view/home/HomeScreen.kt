@@ -101,6 +101,19 @@ fun HomeScreen(navController: NavController, viewModel: HomeViewModel = viewMode
             Text("Firmar Documento Pendiente", fontSize = 16.sp)
         }
 
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = { navController.navigate(Rutas.MIS_TRAMITES) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = ColorPrimary),
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Text("Mis Trámites", fontSize = 16.sp)
+        }
+
         Spacer(modifier = Modifier.height(28.dp))
 
         HelpAndFeedbackSection(

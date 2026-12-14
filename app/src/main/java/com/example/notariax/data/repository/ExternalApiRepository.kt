@@ -32,11 +32,11 @@ class ExternalApiRepository(private val service: ExternalApiService) {
             endpointResults = listOf(
                 ExternalEndpointResult("GET /posts", "${posts.await().size} registros recibidos"),
                 ExternalEndpointResult("GET /posts/{id}", "Post ${featuredPost.id}: ${featuredPost.title}"),
-                ExternalEndpointResult("GET /comments", "${comments.await().size} registro de ejemplo"),
-                ExternalEndpointResult("GET /albums", "${albums.await().size} registro de ejemplo"),
-                ExternalEndpointResult("GET /photos", "${photos.await().size} registro de ejemplo"),
-                ExternalEndpointResult("GET /todos", "${todos.await().size} registro de ejemplo"),
-                ExternalEndpointResult("GET /users", "${users.await().size} registro de ejemplo")
+                ExternalEndpointResult("GET /comments", "${comments.await().size} comentarios recibidos"),
+                ExternalEndpointResult("GET /albums", "${albums.await().size} álbumes recibidos"),
+                ExternalEndpointResult("GET /photos", "${photos.await().size} fotos recibidas"),
+                ExternalEndpointResult("GET /todos", "${todos.await().size} tareas recibidas"),
+                ExternalEndpointResult("GET /users", "${users.await().size} usuarios recibidos")
             )
         )
     }
@@ -44,7 +44,7 @@ class ExternalApiRepository(private val service: ExternalApiService) {
     suspend fun createDemoPost(comment: String): PostResponse = service.createPost(
         PostRequest(
             userId = 1,
-            title = "Sugerencia para NotaXo",
+            title = "Sugerencia para NotariaX",
             body = comment
         )
     )

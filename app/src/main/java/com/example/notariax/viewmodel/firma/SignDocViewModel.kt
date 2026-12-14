@@ -69,17 +69,13 @@ class SignDocViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             try {
                 val response = backendRepository.crearFirma(
-                    FirmaRequest(tramiteId = tramiteId, firmado = true)
+                    FirmaRequest(tramiteId = tramiteId, tokenPin = _tokenPin.value)
                 )
                 if (!response.isSuccessful) {
                     _errorFirma.value = "No se pudo firmar el trámite. Código: ${response.code()}."
                     return@launch
                 }
 
-                response.body()?.errorMessage()?.let { message ->
-                    _errorFirma.value = message
-                    return@launch
-                }
                 pendingTramiteStore.clear()
                 _documentoFirmado.value = true
                 sendSuccessNotification()

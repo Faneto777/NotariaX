@@ -133,20 +133,18 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun xanoLoginErrorWithHttp200ShowsPayload() = runTest {
+    fun emptyBackendBodyShowsMissingDataMessage() = runTest {
         advanceUntilIdle()
         coEvery {
             backendRepository.iniciarSesion(LoginRequest("juan@example.com", "incorrecta"))
-        } returns Response.success(
-            UsuarioResponse(payload = "Credenciales inválidas", statement = "Throw Error")
-        )
+        } returns Response.success(UsuarioResponse())
         viewModel.onEmailChanged("juan@example.com")
         viewModel.onPasswordChanged("incorrecta")
 
         viewModel.onLoginClick()
         advanceUntilIdle()
 
-        assertEquals("Credenciales inválidas", viewModel.errorMessage.value)
+        assertEquals("El backend no devolvió los datos del usuario.", viewModel.errorMessage.value)
         assertFalse(viewModel.navigateToHome.value)
         coVerify(exactly = 0) { repository.saveUser(any(), any(), any()) }
     }

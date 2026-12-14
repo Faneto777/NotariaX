@@ -141,10 +141,6 @@ class RegisterViewModel(
                 }
 
                 val user = response.body()
-                user?.errorMessage()?.let { message ->
-                    _errorMessage.value = message
-                    return@launch
-                }
                 if (user == null || user.rut.isBlank() || user.nombreCompleto.isBlank()) {
                     _errorMessage.value = "El backend no devolvió los datos del usuario."
                     return@launch

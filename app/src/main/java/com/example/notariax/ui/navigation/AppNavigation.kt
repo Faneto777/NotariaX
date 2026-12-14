@@ -10,6 +10,7 @@ import com.example.notariax.view.forgotpassword.ForgotPasswordScreen
 import com.example.notariax.view.home.HomeScreen
 import com.example.notariax.view.login.LoginScreen
 import com.example.notariax.view.register.RegisterScreen
+import com.example.notariax.view.tramite.MisTramitesScreen
 import com.example.notariax.view.tramite.ProcessScreen
 
 @Composable
@@ -32,6 +33,10 @@ fun AppNavigation() {
 
         composable(Rutas.FIRMA) {
             SignDocScreen(navController = navController)
+        }
+
+        composable(Rutas.MIS_TRAMITES) {
+            MisTramitesScreen(navController = navController)
         }
 
         composable(Rutas.REGISTER) {
